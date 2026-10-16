@@ -111,14 +111,14 @@ require("lualine").setup({
 
 -- sudo apt install ripgrep
 -- sudo apt install fd-find
--- TODO install telescope-fzf-native.nvim or telescope-fzy-native.nvim ?
 vim.pack.add({
 	"https://github.com/nvim-lua/plenary.nvim",
 	"https://github.com/nvim-tree/nvim-web-devicons",
 	"https://github.com/nvim-telescope/telescope.nvim",
 })
 
-require("telescope").setup({
+local telescope = require("telescope")
+telescope.setup({
 	defaults = {
 		layout_strategy = "vertical",
 		layout_config = { height = 0.99 },
@@ -126,7 +126,16 @@ require("telescope").setup({
 })
 local builtin = require("telescope.builtin")
 vim.keymap.set("n", "<F2>", builtin.find_files, { desc = "Telescope find files" })
-vim.keymap.set("n", "<F3>", builtin.live_grep, { desc = "Telescope live grep" })
+vim.keymap.set("n", "<C-F2>", function()
+	builtin.find_files({ cwd = require("telescope.utils").buffer_dir() })
+end, { desc = "Telescope find files from current buf" })
+-- vim.keymap.set("n", "<F3>", builtin.live_grep, { desc = "Telescope live grep" })
+vim.keymap.set("n", "<F3>", function()
+	telescope.extensions.live_grep_args.live_grep_args()
+end, { desc = "Telescope live grep (+args)" })
+vim.keymap.set("n", "<C-F3>", function()
+	builtin.live_grep({ cwd = require("telescope.utils").buffer_dir() })
+end, { desc = "Telescope live grep from current buf" })
 vim.keymap.set("n", "<F1>", function()
 	builtin.buffers({ sort_mru = true, ignore_current_buffer = true })
 end, { desc = "Telescope buffers" })
@@ -134,12 +143,17 @@ end, { desc = "Telescope buffers" })
 vim.pack.add({
 	"https://github.com/natecraddock/telescope-zf-native.nvim",
 })
-require("telescope").load_extension("zf-native")
+telescope.load_extension("zf-native")
 
 vim.pack.add({
 	"https://github.com/nvim-telescope/telescope-ui-select.nvim",
 })
-require("telescope").load_extension("ui-select")
+telescope.load_extension("ui-select")
+
+vim.pack.add({
+	"https://github.com/nvim-telescope/telescope-live-grep-args.nvim",
+})
+telescope.load_extension("live_grep_args")
 
 ---- Mason
 
@@ -226,6 +240,7 @@ require("cmake-tools").setup({
 	cmake_executor = {
 		name = "quickfix",
 		opts = { size = 30 },
+		auto_close_when_success = false,
 	},
 })
 
