@@ -3,7 +3,8 @@ local kl = (user == "alexeev_ev@avp.ru")
 print("USER=" .. user .. ", KL=" .. tostring(kl))
 
 if vim.g.neovide then
-	vim.o.guifont = "Fira Code:h11"
+	-- vim.o.guifont = "Fira Code:h11"
+	vim.o.guifont = "Agave Nerd Font:h11"
 	vim.g.neovide_padding_top = 5
 	vim.g.neovide_padding_bottom = 5
 	vim.g.neovide_padding_right = 10
@@ -75,6 +76,8 @@ require("everforest").setup({
 })
 vim.cmd([[colorscheme everforest]])
 
+vim.pack.add({ "https://github.com/scottmckendry/cyberdream.nvim" })
+
 ---- Dynamic font
 
 -- maps ctrl++, ctl+-, ctrl-shift-=
@@ -122,6 +125,15 @@ telescope.setup({
 	defaults = {
 		layout_strategy = "vertical",
 		layout_config = { height = 0.99 },
+		mappings = {
+			i = {
+				["<C-S-c>"] = function(prompt_bufnr)
+					local selection = require("telescope.actions.state").get_selected_entry()
+					vim.fn.setreg("+", selection.path)
+					vim.print("COPY: " .. selection.path)
+				end,
+			},
+		},
 	},
 })
 local builtin = require("telescope.builtin")
@@ -137,7 +149,7 @@ vim.keymap.set("n", "<C-F3>", function()
 	builtin.live_grep({ cwd = require("telescope.utils").buffer_dir() })
 end, { desc = "Telescope live grep from current buf" })
 vim.keymap.set("n", "<F1>", function()
-	builtin.buffers({ sort_mru = true, ignore_current_buffer = true })
+	builtin.buffers({ sort_mru = true })
 end, { desc = "Telescope buffers" })
 
 vim.pack.add({
