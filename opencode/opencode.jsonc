@@ -1,0 +1,80 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Правила проверяются по порядку, побеждает последнее подходящее.
+  "permissions": [
+    // Читать можно что угодно, кроме .env-файлов: их — спросить.
+    // .env.example остаётся разрешённым: по соглашению это шаблон с заглушками.
+    { "action": "read", "resource": "*", "effect": "allow" },
+    { "action": "read", "resource": "*.env", "effect": "ask" },
+    { "action": "read", "resource": "*.env.*", "effect": "ask" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" },
+    // Писать: всё, что вне текущего проекта, — спросить; /tmp — можно.
+    // Пути внутри проекта передаются относительными, поэтому под "/*" не попадают
+    // и остаются разрешёнными базовой политикой.
+    { "action": "edit", "resource": "/*", "effect": "ask" },
+    { "action": "edit", "resource": "/tmp/*", "effect": "allow" },
+    // Любая команда в shell — только после подтверждения.
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ],
+  // Глобальные правила применяются после политик встроенных агентов и перекрывают их,
+  // поэтому запреты этих агентов повторены здесь: правила агента идут последними.
+  "agents": {
+    "plan": {
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        // Файлы планов лежат не в проекте и не в /tmp, поэтому по общему правилу спросить.
+        { "action": "edit", "resource": "~/.opencode/plan/*", "effect": "ask" }
+      ]
+    },
+    "explore": {
+      "permissions": [{ "action": "edit", "resource": "*", "effect": "deny" }]
+    },
+    "title": {
+      "permissions": [{ "action": "*", "resource": "*", "effect": "deny" }]
+    },
+    "summary": {
+      "permissions": [{ "action": "*", "resource": "*", "effect": "deny" }]
+    }
+  },
+  // Провайдер поиска в сети: Firecrawl работает без ключа, Exa и Parallel из России заблокированы.
+  // Значение из конфига перекрывает провайдера, запомненного в диалоге выбора.
+  "websearch": {
+    "provider": "firecrawl"
+  },
+  // Облачные MCP-серверы z.ai (нужен ключ GLM Coding Plan). Ключ лежит не в конфиге,
+  // а в переменной окружения фоновой службы: opencode service set env Z_AI_API_KEY <ключ>.
+  // oauth выключен, потому что серверы авторизуют только по заголовку с ключом.
+  // protocol legacy: без этого OpenCode сначала шлёт server/discover, а z.ai отвечает на ошибки
+  // шлюза своим форматом (HTTP 200, не JSON-RPC), и подключение падает на проверке версии.
+  "mcp": {
+    "servers": {
+      // webSearchPrime — поиск в сети.
+      "web-search-prime": {
+        "type": "remote",
+        "url": "https://api.z.ai/api/mcp/web_search_prime/mcp",
+        "protocol": "legacy",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:Z_AI_API_KEY}" }
+      },
+      // webReader — чтение содержимого веб-страниц.
+      "web-reader": {
+        "type": "remote",
+        "url": "https://api.z.ai/api/mcp/web_reader/mcp",
+        "protocol": "legacy",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:Z_AI_API_KEY}" }
+      },
+      // Документация и код открытых репозиториев GitHub: search_doc, get_repo_structure, read_file.
+      "zread": {
+        "type": "remote",
+        "url": "https://api.z.ai/api/mcp/zread/mcp",
+        "protocol": "legacy",
+        "oauth": false,
+        "headers": { "Authorization": "Bearer {env:Z_AI_API_KEY}" }
+      }
+    }
+  },
+  "plugins": [
+    "cc-safety-net@latest"
+  ]
+}
