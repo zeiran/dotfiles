@@ -265,7 +265,10 @@ vim.keymap.set("n", "<S-F7>", ":CMakeQuickBuild<CR>", { desc = "Cmake quick buil
 
 vim.keymap.set("n", "<F8>", ":CMakeRun<CR>", { desc = "CMake run" })
 vim.keymap.set("n", "<C-F8>", ":CMakeSelectLaunchTarget<CR>", { desc = "Cmake select launch target" })
-vim.keymap.set("n", "<S-F8>", ":CMakeQuickRun<CR>", { desc = "Cmake quick run" })
+-- vim.keymap.set("n", "<S-F8>", ":CMakeQuickRun<CR>", { desc = "Cmake quick run" })
+vim.keymap.set("n", "<S-F8>", ':CMakeLaunchArgs --gtest_filter="**"<Left><Left>', { desc = "CMake args gtest filter" })
+vim.keymap.set("n", "<A-PageUp>", "<C-w>t<C-w>c", { desc = "close topmost window" })
+vim.keymap.set("n", "<A-PageDown>", "<C-w>b<C-w>c", { desc = "close bottom window" })
 
 ---- Escalator
 vim.pack.add({
